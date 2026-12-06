@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Traductor japonés ⇄ español con furigana, kana, kanji y modo de aprendizaje.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%23f5b400%27/%3E%3Ctext x=%2750%27 y=%2772%27 font-size=%2770%27 text-anchor=%27middle%27 fill=%27%231a1400%27%3E訳%3C/text%3E%3C/svg%3E">
+<title>Traductor Japonés ⇄ Español</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo">訳</span><span>NIHONGO <small>STUDIO</small></span></div>
+    <div class="prof"><div class="avatar" id="profAvatar">日</div><div class="pn"><span id="profName">ESTUDIANTE</span><button class="pedit" id="profEdit" title="Editar perfil" aria-label="Editar perfil">✎</button></div><div class="ps">日本語 ⇄ Español</div></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="tr"><span class="ic">訳</span>Traductor</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="ap"><span class="ic">学</span>Aprender</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="jx"><span class="ic">字</span>Todos los caracteres</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="ka"><span class="ic">あ</span>Tabla de kana</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="kj"><span class="ic">漢</span>Kanji y palabras</button>
+    </nav>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <label class="search"><span>⌕</span><input id="topSearch" type="search" placeholder="Buscar un carácter, romaji o significado… (Enter)"></label>
+      <span class="hello">翻訳 · Traductor Japonés ⇄ Español</span>
+    </header>
+    <div class="stats">
+      <div class="stat"><div class="sic g">字</div><div><div class="sv" id="stChars">0</div><div class="sl">Caracteres en el catálogo</div></div></div>
+      <div class="stat"><div class="sic b">漢</div><div><div class="sv" id="stKanji">0</div><div class="sl">Kanji con significado local</div></div></div>
+      <div class="stat"><div class="sic y">語</div><div><div class="sv" id="stWords">0</div><div class="sl">Palabras y frases locales</div></div></div>
+      <div class="stat"><div class="sic r">★</div><div><div class="sv" id="stMast">0</div><div class="sl">Elementos dominados</div></div></div>
+    </div>
+
+  <!-- TRADUCTOR -->
+  <section id="tab-tr" class="card">
+    <div class="ctitle"><span>Traductor</span><span>···</span></div>
+    <div class="row">
+      <span class="dir" id="dirLabel">日本語 → Español</span>
+      <button class="ghost" id="swap" title="Cambiar dirección">⇄ Invertir</button>
+      <button class="ghost" id="clear">Limpiar</button>
+    </div>
+    <textarea id="src" placeholder="Escribe o pega texto en japonés…  例: 私は日本語を勉強しています。"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="go">Traducir</button>
+      <button class="ghost" id="speakSrc">🔊 Escuchar japonés</button>
+      <span class="status" id="status"></span>
+    </div>
+
+    <div class="out">
+      <div class="label" id="lblMain">Traducción al español</div>
+      <div class="big" id="main"></div>
+
+      <div class="label">Japonés</div>
+      <div class="big" id="jaOut"></div>
+      <div class="romaji" id="romajiOut"></div>
+
+      <div class="label">Palabra por palabra (diccionario local)</div>
+      <div class="tokens" id="tokens"></div>
+      <div class="big" id="localTr" style="font-size:1rem;margin-top:8px"></div>
+
+      <details>
+        <summary>Análisis carácter por carácter</summary>
+        <table id="charTable"></table>
+      </details>
+    </div>
+  </section>
+
+  <!-- APRENDER -->
+  <section id="tab-ap" class="card hide">
+    <div class="ctitle"><span>Modo aprender</span><span>···</span></div>
+    <div id="pathView">
+      <div class="pgrid"><div id="pathCol"></div><aside class="prail" id="pathRail"></aside></div>
+    </div>
+    <div id="freeView" class="hide">
+      <div class="row"><button class="ghost" id="backPath">← Volver al camino</button></div>
+    <div class="row">
+      <label class="lbl">Contenido
+        <select id="lType">
+          <option value="hiraB">Hiragana básico (46)</option>
+          <option value="hira">Hiragana completo</option>
+          <option value="kataB">Katakana básico (46)</option>
+          <option value="kata">Katakana completo</option>
+          <option value="kanji">Kanji</option>
+          <option value="words">Palabras y frases</option>
+          <option value="nums">Números (0 – billón)</option>
+        </select>
+      </label>
+      <label class="lbl">Modo
+        <select id="lMode">
+          <option value="cards">Tarjetas</option>
+          <option value="quiz">Quiz (opción múltiple)</option>
+          <option value="type">Escribir la respuesta</option>
+        </select>
+      </label>
+      <label class="lbl hide" id="revWrap"><input type="checkbox" id="lRev"> Invertir (español → japonés)</label>
+      <button class="ghost" id="lReset">Reiniciar progreso</button>
+    </div>
+    <div class="status" id="lStats"></div>
+    <div class="progress"><div id="lBar"></div></div>
+    <div id="lArea"></div>
+    <div class="status" id="lMsg"></div>
+    <p class="note">Lo que fallas aparece con más frecuencia y lo que aciertas va saliendo menos. Un elemento cuenta como "dominado" tras 3 aciertos seguidos. Tu progreso se guarda en este navegador.</p>
+    </div>
+  </section>
+
+  <!-- TODOS LOS CARACTERES -->
+  <section id="tab-jx" class="card hide">
+    <div class="ctitle"><span>Catálogo de caracteres</span><span>···</span></div>
+    <p class="status" id="jxIntro"></p>
+    <div class="row" id="jxCats"></div>
+    <input type="search" id="jxFilter" placeholder="Buscar: pega caracteres japoneses, escribe romaji (ka, shi…) o un significado (agua, árbol…)">
+    <div class="detail hide" id="jxDetail"></div>
+    <div class="jgrid" id="jxGrid"></div>
+    <div class="row" style="margin-top:10px"><button class="ghost hide" id="jxMore">Mostrar más</button><span class="status" id="jxCount"></span></div>
+
+    <h3>Convertidor de números</h3>
+    <div class="row">
+      <input type="text" inputmode="numeric" id="numIn" class="ans" style="max-width:280px" placeholder="Ej: 2026 o 1,250,000">
+      <button class="btn" id="numGo">Convertir</button>
+    </div>
+    <div class="big" id="numOut"></div>
+    <h3>Tabla de números</h3>
+    <table id="numTable"></table>
+  </section>
+
+  <!-- KANA -->
+  <section id="tab-ka" class="card hide">
+    <div class="ctitle"><span>Hiragana y katakana</span><span>···</span></div>
+    <p class="status">Toca un carácter para añadirlo al cuadro de texto del traductor.</p>
+    <div class="cols">
+      <div><h3>Hiragana</h3><div id="hira"></div></div>
+      <div><h3>Katakana</h3><div id="kata"></div></div>
+    </div>
+  </section>
+
+  <!-- KANJI -->
+  <section id="tab-kj" class="card hide">
+    <div class="ctitle"><span>Kanji y palabras</span><span>···</span></div>
+    <input type="search" id="kfilter" placeholder="Buscar por kanji, lectura o significado en español…">
+    <h3>Kanji</h3>
+    <div class="kanjigrid" id="kanjiGrid"></div>
+    <h3>Palabras y frases</h3>
+    <div class="kanjigrid" id="wordGrid"></div>
+    <p class="note">¿No encuentras un kanji? Búscalo en <a href="https://jisho.org" target="_blank" rel="noopener">Jisho.org</a>.</p>
+  </section>
+
+  <p class="note">
+    Incluye los 6 942 caracteres del estándar JIS X 0208, que cubre casi todo el japonés cotidiano: kana, 6 355 kanji, números, letras y símbolos. El japonés completo tiene decenas de miles de kanji raros y cientos de miles de palabras; para esos casos la traducción y la consulta de kanji usan servicios en línea (Google Translate, MyMemory y kanjiapi.dev), así que necesitan internet. Las traducciones automáticas pueden tener errores.
+  </p>
+  </main>
+</div>
+
+<div id="lessonOv" aria-hidden="true">
+  <div class="lhead"><button class="lx" id="ovX" title="Salir">✕</button><div class="lbar"><div id="ovBar"></div></div><div class="lheart" id="ovHeart">❤️ 5</div></div>
+  <div class="lbody"><div class="lin" id="ovBody"></div></div>
+  <div class="lfoot" id="ovFoot"><div class="lfin"><div class="lmsg" id="ovMsg"></div><button class="lbtn" id="ovBtn">Continuar</button></div></div>
+</div>
+<div id="modalOv"><div class="modal" id="modalBox"></div></div>
+<div id="ptoast"></div>
+
+<script src="js/jis-data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
